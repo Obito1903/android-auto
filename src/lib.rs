@@ -283,6 +283,12 @@ pub trait AndroidAutoMainTrait:
         tracing::debug!("Ping response is {} microseconds", micros);
     }
 
+    /// Metadata for the track currently playing on the android auto device
+    async fn media_metadata(&self, _m: Wifi::MediaInfoChannelMetadataData) {}
+
+    /// A playback state or progress update for the media currently playing
+    async fn media_playback(&self, _m: Wifi::MediaInfoChannelPlaybackData) {}
+
     /// The android auto device just connected
     async fn connect(&self);
 

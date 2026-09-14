@@ -106,7 +106,7 @@ impl ChannelHandlerTrait for InputChannelHandler {
             ichan.touch_screen_config.0.replace(Box::new(tc));
         }
         for c in &ics.keycodes {
-            tracing::debug!("Keycode {} added", c);
+            tracing::info!("Keycode {} added", c);
             ichan.supported_keycodes.push(*c);
         }
         chan.input_channel.0.replace(Box::new(ichan));
@@ -132,6 +132,12 @@ impl ChannelHandlerTrait for InputChannelHandler {
                     let ics = main.retrieve_input_configuration();
                     for c in &m.scan_codes {
                         if !ics.keycodes.contains(&(*c as u32)) {
+                            tracing::warn!(
+                                "Phone asked to bind scan code {} which this head unit \
+                                 does not advertise (supported: {:?})",
+                                c,
+                                ics.keycodes
+                            );
                             status = false;
                             break;
                         }
@@ -140,6 +146,11 @@ impl ChannelHandlerTrait for InputChannelHandler {
                             break;
                         }
                     }
+                    tracing::info!(
+                        "Input binding request for {:?} -> {}",
+                        m.scan_codes,
+                        if status { "OK" } else { "FAIL" }
+                    );
                     let mut m2 = Wifi::BindingResponse::new();
                     m2.set_status(if status {
                         Wifi::status::Enum::OK

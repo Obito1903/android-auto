@@ -84,7 +84,7 @@ impl ChannelHandlerTrait for MediaStatusChannelHandler {
         msg: AndroidAutoFrame,
         stream: &crate::WriteHalf,
         _config: &AndroidAutoConfiguration,
-        _main: &T,
+        main: &T,
     ) -> Result<(), super::FrameIoError> {
         let channel = msg.header.channel_id;
         let msg2: Result<MediaStatusMessage, String> = (&msg).try_into();
@@ -92,9 +92,11 @@ impl ChannelHandlerTrait for MediaStatusChannelHandler {
             match msg2 {
                 MediaStatusMessage::Metadata(_, m) => {
                     tracing::debug!("Metadata {:?}", m);
+                    main.media_metadata(m).await;
                 }
                 MediaStatusMessage::Playback(_, m) => {
                     tracing::debug!("Playback {:?}", m);
+                    main.media_playback(m).await;
                 }
                 MediaStatusMessage::Invalid => {
                     tracing::warn!("Received invalid media info frame");
